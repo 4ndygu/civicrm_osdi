@@ -38,7 +38,7 @@ function _civicrm_api3_importer_Import_spec(&$spec) {
  * @see civicrm_api3_create_success
  * @see civicrm_api3_create_error
  *
- * @throws API_Exception
+ * @throws CRM_Core_Exception
  */
 function civicrm_api3_importer_Import($params) {
   $importer = NULL;
