@@ -59,7 +59,7 @@ class api_v3_Updater_UpdateTest extends \PHPUnit_Framework_TestCase implements H
 
   /**
    * Test broken key in this class.
-   * @expectedException CiviCRM_API3_Exception
+   * @expectedException CRM_Core_Exception
    */
   public function testInvalidKey() {
     $configs = include(__DIR__ . '/../../../../../CRM/Osdi/Page/config.php');

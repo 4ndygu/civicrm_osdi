@@ -60,7 +60,7 @@ function install_groupid() {
       ));
 
       $id = $result["values"][0]["id"];
-  } catch (CiviCRM_API3_Exception $e) {
+  } catch (CRM_Core_Exception $e) {
       if ($e->getErrorCode() === "already exists") {
           $result = civicrm_api3('CustomGroup', 'get', array(
               'title' => "osditags",
@@ -81,7 +81,7 @@ function install_groupid() {
       'data_type' => 'String',
       'html_type' => "Text",
     ));
-  } catch (CiviCRM_API3_Exception $e) {
+  } catch (CRM_Core_Exception $e) {
     if ($e->getErrorCode() !== "already exists") throw $e;
   }
 
@@ -183,7 +183,7 @@ function install_matching() {
           'value' => $second,
           'column_number'=> 1
         ]);
-      } catch (CiviCRM_API3_Exception $e) {
+      } catch (CRM_Core_Exception $e) {
         if ($e->getErrorCode() !== "already exists") throw $e;
       }
 
@@ -195,7 +195,7 @@ function install_matching() {
             'value' => $first,
             'column_number'=> 1
         ]);
-      } catch (CiviCRM_API3_Exception $e) {
+      } catch (CRM_Core_Exception $e) {
         if ($e->getErrorCode() !== "already exists") throw $e;
       }
   }
