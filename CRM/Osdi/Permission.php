@@ -16,9 +16,9 @@ class CRM_Osdi_Permission extends CRM_Core_Permission {
     // Name of extension or module.
     $prefix = ts('OSDI sample application') . ': ';
 
-    return array(
+    return [
       'allow webhook posts' => $prefix . ts('allow webhook posts'),
-    );
+    ];
   }
 
   /**

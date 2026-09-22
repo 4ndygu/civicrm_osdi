@@ -1,6 +1,6 @@
 <?php
 
-return array(
+return [
     "last_name" => "family_name",
     "first_name" => "given_name",
     "middle_name" => "additional_name",
@@ -16,10 +16,10 @@ return array(
     "postal_code_suffix" => "postal_addresses|0|postal_code+",
     "phone" => "phone_numbers|0|number",
     "do_not_phone" => "phone_numbers|0|do_not_call",
-    "birth_date" => json_encode(array(
+    "birth_date" => json_encode([
         "split" => "-",
         0 => "birthdate|year",
         1 => "birthdate|day",
         2 => "birthdate|month",
-    ))
-);
+    ])
+];

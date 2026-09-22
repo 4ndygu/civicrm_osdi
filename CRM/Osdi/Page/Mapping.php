@@ -15,32 +15,32 @@ class CRM_Osdi_Page_Mapping extends CRM_Core_Page {
     CRM_Utils_System::setTitle(E::ts('Mapping'));
 
     // Grab fields for column1.
-    $names = array();
+    $names = [];
 
-    $firstitemid = civicrm_api3('Mapping', 'get', array(
+    $firstitemid = civicrm_api3('Mapping', 'get', [
       'name' => "osdi_contact",
-    ));
+    ]);
 
-    $firstitem = civicrm_api3('MappingField', 'get', array(
+    $firstitem = civicrm_api3('MappingField', 'get', [
       'mapping_id' => $firstitemid["id"],
       'sequential' => 1,
       'options' => ['limit' => 0],
-    ));
+    ]);
 
     foreach ($firstitem["values"] as $key => $value) {
       $addOn = "";
       if (substr($value["name"], 0, 6) == "custom") {
         // Grab the actual name too.
-        $result = civicrm_api3('CustomField', 'get', array(
+        $result = civicrm_api3('CustomField', 'get', [
           'sequential' => 1,
           'id' => (int) substr($value["name"], 7),
-        ));
+        ]);
 
         if (isset($result["values"][0])) {
           $addOn = "/" . $result["values"][0]["name"];
         }
       }
-      $item = array();
+      $item = [];
       $item["first"] = $value["name"];
       $item["firstname"] = $value["name"] . $addOn;
       $item["second"] = $value["value"];

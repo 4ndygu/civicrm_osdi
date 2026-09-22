@@ -22,9 +22,9 @@ class CRM_Osdi_Page_OSDI extends CRM_Core_Page {
 
     $this->assign('taskNumber', '0');
 
-    $result = civicrm_api3('Importer', 'import', array(
+    $result = civicrm_api3('Importer', 'import', [
       'key' => $configs["key"],
-    ));
+    ]);
     $this->assign('taskNumber', $result["values"]["count"]);
 
     // $importer = new ActionNetworkContactImporter("https://actionnetwork.org/api/v2", "x", $configs["key"]);

@@ -51,21 +51,21 @@ function install_groupid() {
   $id = -1;
 
   try {
-      $result = civicrm_api3('CustomGroup', 'create', array(
+      $result = civicrm_api3('CustomGroup', 'create', [
           'title' => "osditags",
           "sequential" => 1,
           'extends' => "Contact",
           'is_multiple' => 1,
           'max_multiple' => 0,
-      ));
+      ]);
 
       $id = $result["values"][0]["id"];
   } catch (CiviCRM_API3_Exception $e) {
       if ($e->getErrorCode() === "already exists") {
-          $result = civicrm_api3('CustomGroup', 'get', array(
+          $result = civicrm_api3('CustomGroup', 'get', [
               'title' => "osditags",
               'sequential' => 1
-          ));
+          ]);
       } 
 
       $id = $result["id"];
@@ -75,12 +75,12 @@ function install_groupid() {
   // add the existing ID to this group
   $key = "CIVI_ID_" . sha1(CRM_Utils_System::url("civicrm", NULL, TRUE, NULL, FALSE, TRUE));
   try {
-    $fieldresult = civicrm_api3('CustomField', 'create', array(
+    $fieldresult = civicrm_api3('CustomField', 'create', [
       'custom_group_id' => $id,
       'label' => $key,
       'data_type' => 'String',
       'html_type' => "Text",
-    ));
+    ]);
   } catch (CiviCRM_API3_Exception $e) {
     if ($e->getErrorCode() !== "already exists") throw $e;
   }
@@ -93,15 +93,15 @@ function install_groupid() {
  * deletes the customgroup of OSDI Tags
  */
 function uninstall_groupid() {
-  $id_result = civicrm_api3('CustomGroup', 'get', array(
+  $id_result = civicrm_api3('CustomGroup', 'get', [
       'sequential' => 1,
       'name' => "osditags"
-  ));
+  ]);
 
   if (sizeof($id_result["values"]) != 0) {
-      $result = civicrm_api3('CustomGroup', 'delete', array(
+      $result = civicrm_api3('CustomGroup', 'delete', [
           "id" => $id_result["values"][0]["id"]
-      ));
+      ]);
   }
 }
 
@@ -115,32 +115,32 @@ function install_matching() {
   $id2 = -1;
 
   // generate mapping (get or set)
-  $firstitem = civicrm_api3('Mapping', 'get', array(
+  $firstitem = civicrm_api3('Mapping', 'get', [
       'name' => "osdi_contact",
-  ));
+  ]);
 
   if (sizeof($firstitem["values"]) == 0) {
-      $mappingresult = civicrm_api3('Mapping', 'create', array(
+      $mappingresult = civicrm_api3('Mapping', 'create', [
           'name' => "osdi_contact",
           'description' => "field matching rules for OSDI Contacts",
           'mapping_type_id' => "Import Contact",
-      ));
+      ]);
       $id = $mappingresult["id"];
   } else {
       $id = $firstitem["id"];
   }
 
   // do same for remote fields
-  $seconditem = civicrm_api3('Mapping', 'get', array(
+  $seconditem = civicrm_api3('Mapping', 'get', [
       'name' => "osdi_contact_remote",
-  ));
+  ]);
   
   if (sizeof($seconditem["values"]) == 0) {
-      $remoteresult = civicrm_api3('Mapping', 'create', array(
+      $remoteresult = civicrm_api3('Mapping', 'create', [
           'name' => "osdi_contact_remote",
           'description' => "field matching rules for OSDI Contacts (remote)",
           'mapping_type_id' => "Import Contact",
-      ));
+      ]);
       $id2 = $remoteresult["id"];
   } else {
       $id2 = $seconditem["id"];
@@ -167,10 +167,10 @@ function install_matching() {
 
       if (substr($field, 0, 6) == "custom") {
           // gert the field name
-          $result = civicrm_api3('CustomField', 'get', array(
+          $result = civicrm_api3('CustomField', 'get', [
               'sequential' => 1,
               'id' => substr($field, 7)
-          ));
+          ]);
 
           $second = "custom_fields|" . $result["values"][0]["name"];
       }
@@ -206,16 +206,16 @@ function install_matching() {
  */
 function uninstall_matching() {
   // grab all the rules
-  $id_result = civicrm_api3('Mapping', 'get', array(
+  $id_result = civicrm_api3('Mapping', 'get', [
     'sequential' => 1,
      'name' => ['LIKE' => "OSDI%"],
-  ));
+  ]);
 
   if (sizeof($id_result["values"]) > 0) {
     foreach ($id_result["values"] as $value) {
-      $result = civicrm_api3('Mapping', 'delete', array(
+      $result = civicrm_api3('Mapping', 'delete', [
         'id' => $value["id"]
-      ));
+      ]);
     }
   }
 }
@@ -334,22 +334,22 @@ function osdi_civicrm_preProcess($formName, &$form) {
  * @link http://wiki.civicrm.org/confluence/display/CRMDOC/hook_civicrm_navigationMenu
  */
 function osdi_civicrm_navigationMenu(&$menu) {
-  _osdi_civix_insert_navigation_menu($menu, 'Contacts', array(
+  _osdi_civix_insert_navigation_menu($menu, 'Contacts', [
     'label' => E::ts('Import via OSDI'),
     'name' => 'Import via OSDI',
     'url' => 'civicrm/osdi/config',
     'permission' => 'access CiviCRM',
     'operator' => 'OR',
     'separator' => 0,
-  ));
-  _osdi_civix_insert_navigation_menu($menu, 'Contacts', array(
+  ]);
+  _osdi_civix_insert_navigation_menu($menu, 'Contacts', [
     'label' => E::ts('OSDI Job Sync'),
     'name' => 'OSDI Job Sync',
     'url' => 'civicrm/osdi/jobs',
     'permission' => 'access CiviCRM',
     'operator' => 'OR',
     'separator' => 0,
-  ));
+  ]);
   _osdi_civix_navigationMenu($menu);
 } 
 

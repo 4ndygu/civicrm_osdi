@@ -32,19 +32,19 @@ function _civicrm_api3_o_s_d_i_queue_Run_spec(&$spec) {
  * @throws API_Exception
  */
 function civicrm_api3_o_s_d_i_queue_Run($params) {
-  $returnValues = array();
+  $returnValues = [];
 
   // Retrieve the queue.
   $queue = CRM_OSDIQueue_Helper::singleton()->getQueue();
 
-  $runner = new CRM_Queue_Runner(array(
+  $runner = new CRM_Queue_Runner([
   // Title fo the queue.
     'title' => ts('OSDI Queue runner'),
   // The queue object.
     'queue' => $queue,
   // Continue on error otherwise the queue will hang.
     'errorMode' => CRM_Queue_Runner::ERROR_ABORT,
-  ));
+  ]);
 
   $result = $runner->runAll();
   $returnValues["result"] = $result;

@@ -75,7 +75,7 @@ function civicrm_api3_updater_Update($params) {
   }
   $result = $importer->update_endpoint_data($date, $filter, $rule, $group, $zone);
 
-  $returnValues = array();
+  $returnValues = [];
   $returnValues["returned_item"] = $result;
   // If we here we ballin.
   return civicrm_api3_create_success($returnValues, $params, 'Updater', 'Update');

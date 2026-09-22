@@ -41,10 +41,10 @@ abstract class AbstractContactImporter {
     // Shunt the root into the queue.
     $extractors = Civi::settings()->get("extractors");
     if ($extractors == NULL) {
-      $extractors = array();
+      $extractors = [];
     }
 
-    $entryobject = array();
+    $entryobject = [];
 
     $entryobject["endpoint"] = $this->endpoint . $this->endpath;
     $entryobject["headers"] = $this->headers;

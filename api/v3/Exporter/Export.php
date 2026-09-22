@@ -72,11 +72,11 @@ function civicrm_api3_exporter_Export($params) {
       }
       $comparison = $pieces[1];
       // Check if reasonable.
-      $comparisons = array(
+      $comparisons = [
         "eq" => "=",
         "gt" => ">=",
         "lt" => "<=",
-      );
+      ];
 
       if (!array_key_exists(trim($comparison), $comparisons)) {
         $comparison = NULL;
@@ -87,7 +87,7 @@ function civicrm_api3_exporter_Export($params) {
       }
 
       // TODO: validate this input.
-      $datepieces = array($pieces[2], $pieces[3]);
+      $datepieces = [$pieces[2], $pieces[3]];
       $date = strtotime(substr(trim(join(" ", $datepieces)), 1, -1));
 
       // Now convert this daet to the CIVI time zone.
@@ -120,23 +120,23 @@ function civicrm_api3_exporter_Export($params) {
     $tag = Civi::settings()->get('OSDIGROUPID');
 
     if (array_key_exists("id", $params)) {
-      $result = civicrm_api3('Contact', 'get', array(
+      $result = civicrm_api3('Contact', 'get', [
         'contact_type' => "Individual",
         'sequential' => 1,
         'id' => $params["id"],
-        'first_name' => array('IS NOT NULL' => 1),
-        'last_name' => array('IS NOT NULL' => 1),
-        'email' => array('IS NOT NULL' => 1),
-        'options' => array("offset" => $offset, "limit" => $limit),
-      ));
+        'first_name' => ['IS NOT NULL' => 1],
+        'last_name' => ['IS NOT NULL' => 1],
+        'email' => ['IS NOT NULL' => 1],
+        'options' => ["offset" => $offset, "limit" => $limit],
+      ]);
       $singleuser = TRUE;
     }
     else {
-      $queryparams = array(
+      $queryparams = [
         'contact_type' => "Individual",
         'sequential' => 1,
-        'options' => array("offset" => $offset, "limit" => $limit),
-      );
+        'options' => ["offset" => $offset, "limit" => $limit],
+      ];
       if ($emailquery != NULL) {
         $queryparams["email"] = $emailquery;
       }
@@ -145,41 +145,41 @@ function civicrm_api3_exporter_Export($params) {
           $queryparams["modified_date"] = $date;
         }
         else {
-          $queryparams["modified_date"] = array($comparison => $date);
+          $queryparams["modified_date"] = [$comparison => $date];
         }
       }
       $result = civicrm_api3('Contact', 'get', $queryparams);
     }
 
     $apikey = (array_key_exists("apikey", $params) ? $params["apikey"] : "apikey");
-    $response["properties"] = array();
+    $response["properties"] = [];
     $response["properties"]["page"] = $offset / 25;
     $response["properties"]["per_page"] = $result["count"];
 
     // nextPage.
     $config = CRM_Core_Config::singleton();
     $paramscopy = $params;
-    $response["_links"]["self"] = array(
+    $response["_links"]["self"] = [
       "href" => CRM_Utils_System::url("civicrm/osdi/webhook", URLformat($paramscopy), TRUE, NULL, FALSE, TRUE)
-    );
+    ];
     if (!$singleuser) {
       $paramscopy["page"]++;
-      $nextarray = array();
+      $nextarray = [];
       $nextarray["href"] = CRM_Utils_System::url("civicrm/osdi/webhook", URLformat($paramscopy), TRUE, NULL, FALSE, TRUE);
       $response["_links"]["next"] = $nextarray;
     }
 
-    $response["_links"]["osdi:people"] = array();
+    $response["_links"]["osdi:people"] = [];
 
-    $response["_embedded"]["osdi:people"] = array();
+    $response["_embedded"]["osdi:people"] = [];
     foreach ($result["values"] as $contact) {
       // Pull custom params.
-      $optionals = civicrm_api3('Contact', 'get', array(
+      $optionals = civicrm_api3('Contact', 'get', [
         'contact_type' => "Individual",
         'sequential' => 1,
         'id' => $contact["id"],
         'return' => ["modified_date"],
-      ));
+      ]);
 
       // Generate the link give nthe ID first.
       $newparams = $params;
@@ -188,13 +188,13 @@ function civicrm_api3_exporter_Export($params) {
 
       $contactURL = CRM_Utils_System::url("civicrm/osdi/webhook", URLformat($newparams), TRUE, NULL, FALSE, TRUE);
 
-      $URLarray = array();
+      $URLarray = [];
       $URLarray["href"] = $contactURL;
       $response["_links"]["osdi:people"][] = $URLarray;
 
       $url = CRM_Utils_System::url("civicrm");
 
-      $newcontact = convertContactOSDI($contact, array());
+      $newcontact = convertContactOSDI($contact, []);
       $newcontact["modified_date"] = $optionals["values"][0]["modified_date"];
 
       $newcontact["_links"]["self"]["href"] = $contactURL;
@@ -227,19 +227,19 @@ function URLformat($params) {
  *
  */
 function convertContactOSDI($contact, $fieldmapping) {
-  $newcontact = array();
+  $newcontact = [];
 
   // Grab all custom fields.
   $osdigrouptag = Civi::settings()->get('OSDIGROUPID');
 
-  $resultfields = civicrm_api3('CustomField', 'get', array(
+  $resultfields = civicrm_api3('CustomField', 'get', [
     'sequential' => 1,
     'custom_group_id' => $osdigrouptag,
-  ));
+  ]);
 
   // Load all custom fields, add yourself too.
-  $customparams = array();
-  $customfields = array();
+  $customparams = [];
+  $customfields = [];
   $customparams["id"] = $contact["contact_id"];
   $key = "CIVI_ID_" . sha1(CRM_Utils_System::url("civicrm", NULL, TRUE, NULL, FALSE, TRUE));
   $selffound = FALSE;
@@ -259,24 +259,24 @@ function convertContactOSDI($contact, $fieldmapping) {
   if (!$selffound) {
     $tag = Civi::settings()->get('OSDIGROUPID');
 
-    $fieldresult = civicrm_api3('CustomField', 'create', array(
+    $fieldresult = civicrm_api3('CustomField', 'create', [
       'custom_group_id' => $tag,
       'label' => $key,
       'data_type' => 'String',
       'html_type' => "Text",
-    ));
+    ]);
 
     $OSDIvalue = "custom_fields|" . $key;
 
     // Grab one side of the remote.
-    $firstitem = civicrm_api3('Mapping', 'get', array(
+    $firstitem = civicrm_api3('Mapping', 'get', [
       'name' => "osdi_contact",
-    ));
+    ]);
 
     // Do same for remote fields.
-    $seconditem = civicrm_api3('Mapping', 'get', array(
+    $seconditem = civicrm_api3('Mapping', 'get', [
       'name' => "osdi_contact_remote",
-    ));
+    ]);
 
     // Shunt the forward direction.
     $result = civicrm_api3('MappingField', 'create', [
@@ -322,10 +322,10 @@ function convertContactOSDI($contact, $fieldmapping) {
     $newcontact["postal_addresses"][0]["country"] = $contact["country"];
     $newcontact["postal_addresses"][0]["postal_code"] = $contact["postal_code"] . $contact["postal_code_suffix"];
 
-    $newcontact["phone_numbers"][0] = array(
+    $newcontact["phone_numbers"][0] = [
       "primary" => TRUE,
       "number" => $contact["phone"],
-    );
+    ];
     $newcontact["phone_numbers"][0]["do_not_call"] = $contact["do_not_phone"];
 
     $tokenized_bday = explode("-", $contact["birth_date"]);
@@ -337,14 +337,14 @@ function convertContactOSDI($contact, $fieldmapping) {
 
     $newcontact["preferred_language"] = $contact["preferred_language"];
 
-    $optionalparams = array("created_date", "identifiers");
+    $optionalparams = ["created_date", "identifiers"];
     foreach ($optionalparams as $param) {
       if (isset($newcontact[$param])) {
         $newcontact[$param] = $contact[$param];
       }
     }
 
-    $newcontact["custom_fields"] = array();
+    $newcontact["custom_fields"] = [];
     if (sizeof($customparams["return"]) != 0) {
       $result = civicrm_api3('Contact', 'get', $customparams);
 
@@ -364,7 +364,7 @@ function convertContactOSDI($contact, $fieldmapping) {
       $result = civicrm_api3('Contact', 'get', $customparams);
 
       if (sizeof($result["values"] != 0)) {
-        $mergearray = array();
+        $mergearray = [];
         foreach ($resultfields["values"] as $custom_field) {
           if (isset($result["values"][0])) {
             $mergearray["custom_" . $custom_field["id"]]
@@ -410,7 +410,7 @@ function buildBranch($value, $code, &$newcontact) {
     }
     else {
       if (!isset($branch[$piece])) {
-        $branch[$piece] = array();
+        $branch[$piece] = [];
       }
       $branch = &$branch[$piece];
     }
@@ -423,7 +423,7 @@ function buildBranch($value, $code, &$newcontact) {
  *
  */
 function generateOSDIContact($fieldmapping, $contact) {
-  $newcontact = array();
+  $newcontact = [];
   foreach ($fieldmapping as $key => $value) {
     if (!isset($contact[$key])) {
       continue;

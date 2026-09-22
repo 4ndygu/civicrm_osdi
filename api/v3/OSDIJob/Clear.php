@@ -25,7 +25,7 @@ function _civicrm_api3_o_s_d_i_job_Clear_spec(&$spec) {
  * @throws API_Exception
  */
 function civicrm_api3_o_s_d_i_job_Clear($params) {
-  $returnValues = array();
+  $returnValues = [];
   if (array_key_exists('id_import', $params)) {
     var_dump("wtf");
     $results = civicrm_api3('Job', 'delete', [

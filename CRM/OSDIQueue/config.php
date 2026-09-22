@@ -1,5 +1,5 @@
 <?php
-return array(
+return [
   'AL' => 'Alabama',
   'AK' => 'Alaska',
   'AZ' => 'Arizona',
@@ -53,5 +53,5 @@ return array(
   'WV' => 'West Virginia',
   'WI' => 'Wisconsin',
   'WY' => 'Wyoming',
-);
+];
 ?>

@@ -1,6 +1,6 @@
 <?php
-return array(
-  'multisite_acl_enabled' => array(
+return [
+  'multisite_acl_enabled' => [
     'group_name' => 'OSDI',
     'group' => 'osdi',
     'name' => 'server_time_zone',
@@ -12,5 +12,5 @@ return array(
     'is_contact' => 0,
     'description' => 'Time zone offset for OSDI interactions',
     'help_text' => 'Time zone offset of local server',
-  ),
-);
+  ],
+];

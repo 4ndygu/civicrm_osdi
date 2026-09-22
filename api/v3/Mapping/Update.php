@@ -31,7 +31,7 @@ function _civicrm_api3_mapping_Update_spec(&$spec) {
  * @throws API_Exception
  */
 function civicrm_api3_mapping_Update($params) {
-  $response = array();
+  $response = [];
 
   // add custom fields that are new to this group
   $custom_results = civicrm_api3('CustomField', 'get', [
@@ -40,13 +40,13 @@ function civicrm_api3_mapping_Update($params) {
   ]);
 
   // First grab all standard mappings and load into array.
-  $firstitem = civicrm_api3('Mapping', 'get', array(
+  $firstitem = civicrm_api3('Mapping', 'get', [
     'name' => "osdi_contact_remote",
-  ));
+  ]);
   // First grab all standard mappings and load into array.
-  $seconditem = civicrm_api3('Mapping', 'get', array(
+  $seconditem = civicrm_api3('Mapping', 'get', [
     'name' => "osdi_contact",
-  ));
+  ]);
 
   $result = civicrm_api3('MappingField', 'get', [
     'sequential' => 1,
@@ -54,7 +54,7 @@ function civicrm_api3_mapping_Update($params) {
     'options' => ['limit' => 0],
   ]);
 
-  $fieldmapping = array();
+  $fieldmapping = [];
   foreach ($result["values"] as $value) {
     $fieldmapping[$value["name"]] = $value["value"];
   }
@@ -97,11 +97,11 @@ function civicrm_api3_mapping_Update($params) {
     if (substr($value["name"], 0, 10) == "OSDIREMOTE") continue;
 
     // Grab the actual values.
-    $values = civicrm_api3("MappingField", "get", array(
+    $values = civicrm_api3("MappingField", "get", [
       "sequential" => 1,
       "mapping_id" => $value["id"],
       "options" => ["limit" => 0],
-    ));
+    ]);
 
     $fieldmappingcopy = $fieldmapping;
     foreach ($values["values"] as $valuetwo) {
@@ -114,26 +114,26 @@ function civicrm_api3_mapping_Update($params) {
       $name = $value["name"];
       $OSDIname = "OSDIREMOTE_" . substr($name, 5);
 
-      $idresult = civicrm_api3('Mapping', 'get', array(
+      $idresult = civicrm_api3('Mapping', 'get', [
         'sequential' => 1,
         'name' => $OSDIname,
-      ));
+      ]);
 
       foreach ($fieldmappingcopy as $leftoverkey => $leftovervalue) {
         // Generate leftovers in REMOTE and regular.
-        $addresult = civicrm_api3('MappingField', 'create', array(
+        $addresult = civicrm_api3('MappingField', 'create', [
           'mapping_id' => $value["id"],
           'name' => $leftoverkey,
           'value' => $leftovervalue,
           'column_number' => 1,
-        ));
+        ]);
 
-        $addresult = civicrm_api3('MappingField', 'create', array(
+        $addresult = civicrm_api3('MappingField', 'create', [
           'mapping_id' => $idresult["values"][0]["id"],
           'name' => $leftovervalue,
           'value' => $leftoverkey,
           'column_number' => 1,
-        ));
+        ]);
       }
     }
   }

@@ -34,29 +34,29 @@ function _civicrm_api3_mapping_Set_spec(&$spec) {
  * @throws API_Exception
  */
 function civicrm_api3_mapping_Set($params) {
-  $returnValues = array();
+  $returnValues = [];
 
   // Append OSDI to the endpoint.
   $groupname = "OSDI_" . $params["endpoint"];
   $remotegroupname = "OSDIREMOTE_" . $params["endpoint"];
 
   // Generate group if nonexistent.
-  $firstitem = civicrm_api3('Mapping', 'get', array(
+  $firstitem = civicrm_api3('Mapping', 'get', [
     'name' => $groupname,
-  ));
+  ]);
 
-  $seconditem = civicrm_api3('Mapping', 'get', array(
+  $seconditem = civicrm_api3('Mapping', 'get', [
     'name' => $remotegroupname,
-  ));
+  ]);
 
   $new = FALSE;
   if (sizeof($firstitem["values"]) == 0) {
     $new = TRUE;
-    $mappingresult = civicrm_api3('Mapping', 'create', array(
+    $mappingresult = civicrm_api3('Mapping', 'create', [
       'name' => $groupname,
       'description' => "field matching rules for OSDI Contacts for this specific endpoint",
       'mapping_type_id' => "Import Contact",
-    ));
+    ]);
 
     $id = $mappingresult["id"];
   }
@@ -66,11 +66,11 @@ function civicrm_api3_mapping_Set($params) {
 
   if (sizeof($firstitem["values"]) == 0) {
     $new = TRUE;
-    $mappingremoteresult = civicrm_api3('Mapping', 'create', array(
+    $mappingremoteresult = civicrm_api3('Mapping', 'create', [
       'name' => $remotegroupname,
       'description' => "field matching rules for OSDI Contacts for this specific endpoint (remote)",
       'mapping_type_id' => "Import Contact",
-    ));
+    ]);
 
     $idremote = $mappingremoteresult["id"];
   }
@@ -84,19 +84,19 @@ function civicrm_api3_mapping_Set($params) {
   if ($new) {
     // If new, load everyone.
     foreach ($data as $key => $value) {
-      $addresult = civicrm_api3('MappingField', 'create', array(
+      $addresult = civicrm_api3('MappingField', 'create', [
         'mapping_id' => $id,
         'name' => $key,
         'value' => $value,
         'column_number' => 1,
-      ));
+      ]);
 
-      $addresult = civicrm_api3('MappingField', 'create', array(
+      $addresult = civicrm_api3('MappingField', 'create', [
         'mapping_id' => $idremote,
         'name' => $value,
         'value' => $key,
         'column_number' => 1,
-      ));
+      ]);
     }
     $returnValues["message"] = "new item initialized";
   }
@@ -114,15 +114,15 @@ function civicrm_api3_mapping_Set($params) {
       'options' => ['limit' => 0],
     ]);
 
-    $idmapping = array();
-    $valuemapping = array();
+    $idmapping = [];
+    $valuemapping = [];
     foreach ($result["values"] as $item) {
       $idmapping[$item["name"]] = $item["id"];
       $valuemapping[$item["name"]] = $item["value"];
     }
 
-    $idmappingremote = array();
-    $valuemappingremote = array();
+    $idmappingremote = [];
+    $valuemappingremote = [];
     foreach ($resultremote["values"] as $item) {
       $idmappingremote[$item["name"]] = $item["id"];
       $valuemappingremote[$item["name"]] = $item["value"];

@@ -72,12 +72,12 @@ class CRM_Osdi_Page_Webhook extends CRM_Core_Page {
       return;
     }
 
-    $params = array();
+    $params = [];
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
       $params["object"] = $object;
 
-      $optionals = array("apikey", "sitekey", "page", "limit", "id", "filter");
+      $optionals = ["apikey", "sitekey", "page", "limit", "id", "filter"];
       foreach ($optionals as $optional) {
         if (isset($_GET[$optional])) {
           $params[$optional] = $_GET[$optional];
@@ -110,12 +110,12 @@ class CRM_Osdi_Page_Webhook extends CRM_Core_Page {
 
       if (ActionNetworkContactImporter::validate_endpoint_data($person, NULL)) {
         // Remember custom fields!
-        $result = civicrm_api3('Contact', 'get', array(
+        $result = civicrm_api3('Contact', 'get', [
           'email' => $contactarray["email_addresses"][0]["address"],
-        ));
+        ]);
 
         if (sizeof($result["values"]) == 0) {
-          $result = civicrm_api3('Contact', 'create', array(
+          $result = civicrm_api3('Contact', 'create', [
             'first_name' => $contactarray["given_name"],
             'last_name' => $contactarray["family_name"],
             'email' => $contactarray["email_addresses"][0]["address"],
@@ -124,11 +124,11 @@ class CRM_Osdi_Page_Webhook extends CRM_Core_Page {
             'dupe_check' => 1,
             'check_permission' => 1,
             'sequential' => 1,
-          ));
+          ]);
         }
         else {
           // load all relevant parameters
-          $params = array(
+          $params = [
             'id' => $result["id"],
             'first_name' => $contactarray["given_name"],
             'last_name' => $contactarray["family_name"],
@@ -140,7 +140,7 @@ class CRM_Osdi_Page_Webhook extends CRM_Core_Page {
             'display_name' => $contactarray["family_name"],
             'contact_type' => 'Individual',
             'sequential' => 1,
-          );
+          ];
 
           if (isset($contactarray["postal_addresses"])) {
             if (sizeof($contactarray["postal_addresses"]) != 0) {
@@ -170,7 +170,7 @@ class CRM_Osdi_Page_Webhook extends CRM_Core_Page {
           }
 
           if (isset($contactarray["birthdate"])) {
-            $yearitems = array();
+            $yearitems = [];
             $yearitems[] = isset($contactarray["birthdate"]["year"])
               ? $contactarray["birthdate"]["year"] : "";
             $yearitems[] = isset($contactarray["birthdate"]["day"])
@@ -191,10 +191,10 @@ class CRM_Osdi_Page_Webhook extends CRM_Core_Page {
           if (isset($contactarray["custom_fields"])) {
             foreach ($contactarray["custom_fields"] as $custom_key => $custom_value) {
               // check if the key exists
-              $keyexistsresult = civicrm_api3('CustomField', 'get', array(
+              $keyexistsresult = civicrm_api3('CustomField', 'get', [
                 'sequential' => 1,
                 'label' => $custom_key
-              ));
+              ]);
 
               // if yes, set the value
               if (sizeof($keyexistsresult["values"]) != 0) {
@@ -212,7 +212,7 @@ class CRM_Osdi_Page_Webhook extends CRM_Core_Page {
           }
         }
         header('Content-Type:application/hal+json', TRUE, 200);
-        print json_encode(convertContactOSDI($result["values"][0], array()), JSON_PRETTY_PRINT);
+        print json_encode(convertContactOSDI($result["values"][0], []), JSON_PRETTY_PRINT);
         CRM_Utils_System::civiExit();
         return;
       }

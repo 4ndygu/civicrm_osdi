@@ -48,9 +48,9 @@ class api_v3_Updater_UpdateTest extends \PHPUnit_Framework_TestCase implements H
   public function testApiExample() {
     $configs = include(__DIR__ . '/../../../../../CRM/Osdi/Page/config.php');
 
-    $result = civicrm_api3('Updater', 'Update', array(
+    $result = civicrm_api3('Updater', 'Update', [
         'key' => $configs["key"]
-    ));
+    ]);
 
     $returnedObject = unserialize($result["values"]["returned_item"]);
 
@@ -64,9 +64,9 @@ class api_v3_Updater_UpdateTest extends \PHPUnit_Framework_TestCase implements H
   public function testInvalidKey() {
     $configs = include(__DIR__ . '/../../../../../CRM/Osdi/Page/config.php');
 
-    $result = civicrm_api3('Updater', 'Update', array(
+    $result = civicrm_api3('Updater', 'Update', [
         'key' => "invalid key"
-    ));
+    ]);
 
     $returnedObject = unserialize($result["values"]["returned_item"]);
 

@@ -46,9 +46,9 @@ class api_v3_Importer_ImportTest extends \PHPUnit_Framework_TestCase implements 
 
 	$_SESSION["extractors"] = NULL;
 
-    $result = civicrm_api3('Importer', 'Import', array(
+    $result = civicrm_api3('Importer', 'Import', [
 		'key' => $configs["key"]
-	));
+	]);
 	$this->assertNotNull($_SESSION["extractors"]);
     $this->assertEquals(0, $result['values']['count']);
   }
@@ -59,9 +59,9 @@ class api_v3_Importer_ImportTest extends \PHPUnit_Framework_TestCase implements 
   public function testNoKey() {
 	$_SESSION["extractors"] = NULL;
 
-    $result = civicrm_api3('Importer', 'Import', array(
+    $result = civicrm_api3('Importer', 'Import', [
 		'key' => "notreal"
-	));
+	]);
 
 	$this->assertNull($_SESSION["extractors"]);
     $this->assertEquals(1, $result['values']['count']);

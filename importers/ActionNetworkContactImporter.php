@@ -34,10 +34,10 @@ class ActionNetworkContactImporter extends AbstractContactImporter {
     ];
 
     // Create a HttpClient to perform http request.
-    $this->client = new FileGetContentsHttpClient($this->endpoint, array(
+    $this->client = new FileGetContentsHttpClient($this->endpoint, [
       'OSDI-API-Token' => $this->apikey,
       'Content-Type' => "application/json",
-    ));
+    ]);
 
     $this->entrypoint = new EntryPoint('/people', $this->client);
 
@@ -83,7 +83,7 @@ class ActionNetworkContactImporter extends AbstractContactImporter {
 
     $data = Resource::create($this->client, $data);
 
-    $entryobject = array();
+    $entryobject = [];
     $entryobject["endpoint"] = $full_uri;
     $entryobject["headers"] = $this->headers;
 
@@ -92,7 +92,7 @@ class ActionNetworkContactImporter extends AbstractContactImporter {
     // Shunt the root into the queue.
     $extractors = Civi::settings()->get("extractors");
     if ($extractors == NULL) {
-      $extractors = array();
+      $extractors = [];
     }
 
     $extractors[] = serialize($final_data);
@@ -108,18 +108,18 @@ class ActionNetworkContactImporter extends AbstractContactImporter {
   public static function is_newest_endpoint_data($data, $date, $zone) {
     $properties = $data->getProperties();
 
-    $result = civicrm_api3('Contact', 'get', array(
+    $result = civicrm_api3('Contact', 'get', [
       'first_name' => $properties["given_name"],
       'last_name' => $properties["family_name"],
       'email' => $properties["email_addresses"][0]["address"],
-    ));
-    $modified_result = civicrm_api3('Contact', 'get', array(
+    ]);
+    $modified_result = civicrm_api3('Contact', 'get', [
       'first_name' => $properties["given_name"],
       'last_name' => $properties["family_name"],
       'return' => ["modified_date"],
       'email' => $properties["email_addresses"][0]["address"],
       'sequential' => 1,
-    ));
+    ]);
 
     if (sizeof($result["values"]) == 0) {
       return TRUE;
@@ -140,7 +140,7 @@ class ActionNetworkContactImporter extends AbstractContactImporter {
    */
   public static function validate_endpoint_data($person, $filter = NULL) {
     $properties = $person->getProperties();
-    $checks = array("family_name", "given_name", "email_addresses");
+    $checks = ["family_name", "given_name", "email_addresses"];
     foreach ($checks as $check) {
       if (!array_key_exists($check, $properties)) {
         return FALSE;
@@ -172,8 +172,8 @@ class ActionNetworkContactImporter extends AbstractContactImporter {
 
     $task = new CRM_Queue_Task(
     // Call dback method.
-        array('CRM_OSDIQueue_Tasks', 'AddContact'),
-        array(serialize($peoplestruct))
+        ['CRM_OSDIQueue_Tasks', 'AddContact'],
+        [serialize($peoplestruct)]
     );
 
     // Now add this task to the queue.
@@ -191,12 +191,12 @@ class ActionNetworkContactImporter extends AbstractContactImporter {
     // This queue is created as a temp copy to preserve the static function.
     $tempqueue = CRM_OSDIQueue_Helper::singleton()->getQueue();
 
-    $peoplestruct = new PeopleStruct(array(), $rule, -1, NULL, NULL);
+    $peoplestruct = new PeopleStruct([], $rule, -1, NULL, NULL);
 
     $task = new CRM_Queue_Task(
     // Call back method.
-        array('CRM_OSDIQueue_Tasks', 'MergeContacts'),
-        array(serialize($peoplestruct))
+        ['CRM_OSDIQueue_Tasks', 'MergeContacts'],
+        [serialize($peoplestruct)]
     );
 
     // Now add this task to the queue.

@@ -46,7 +46,7 @@ class api_v3_Importer_ScheduleTest extends \PHPUnit_Framework_TestCase implement
     $result = civicrm_api3('Importer', 'Schedule');
     $this->assertEquals('no variable set', $result["values"]["status"]);
 
-	$_SESSION["extractors"] = array();
+	$_SESSION["extractors"] = [];
 
     $result = civicrm_api3('Importer', 'Schedule');
     $this->assertEquals('no variable set', $result["values"]["status"]);
@@ -56,8 +56,8 @@ class api_v3_Importer_ScheduleTest extends \PHPUnit_Framework_TestCase implement
    * Test of a malformed input in _SESSION
    */
   public function testMalformedExtractors() {
-	$_SESSION["extractors"] = array();
-	$_SESSION["extractors"][] = array("blah" => "blah");	
+	$_SESSION["extractors"] = [];
+	$_SESSION["extractors"][] = ["blah" => "blah"];
 
     $result = civicrm_api3('Importer', 'Schedule');
     $this->assertEquals('malformed data', $result["values"]["status"]);
@@ -71,9 +71,9 @@ class api_v3_Importer_ScheduleTest extends \PHPUnit_Framework_TestCase implement
 
     // first import what you need
     $configs = include(__DIR__ . '/../../../../../CRM/Osdi/Page/config.php'); 
-    $importresult = civicrm_api3('Importer', 'Import', array(
+    $importresult = civicrm_api3('Importer', 'Import', [
         'key' => $configs["key"]
-    ));
+    ]);
 
     $result = civicrm_api3('Importer', 'Schedule');
 
@@ -92,10 +92,10 @@ class api_v3_Importer_ScheduleTest extends \PHPUnit_Framework_TestCase implement
     $_SESSION["extractors"] = NULL; 
     // first import what you need
     $configs = include(__DIR__ . '/../../../../../CRM/Osdi/Page/config.php'); 
-    $importresult = civicrm_api3('Importer', 'Import', array(
+    $importresult = civicrm_api3('Importer', 'Import', [
         'key' => $configs["key"],
         'required' => "NOTAREALVALUE"
-    ));
+    ]);
 
     $result = civicrm_api3('Importer', 'Schedule');
 
@@ -114,11 +114,11 @@ class api_v3_Importer_ScheduleTest extends \PHPUnit_Framework_TestCase implement
     $_SESSION["extractors"] = NULL; 
     // first import what you need
     $configs = include(__DIR__ . '/../../../../../CRM/Osdi/Page/config.php'); 
-    $importresult = civicrm_api3('Importer', 'Import', array(
+    $importresult = civicrm_api3('Importer', 'Import', [
         'key' => $configs["key"],
         'required' => "NOTAREALVALUE",
         'rule' => 1
-    ));
+    ]);
 
     $result = civicrm_api3('Importer', 'Schedule');
 

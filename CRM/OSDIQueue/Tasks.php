@@ -10,11 +10,11 @@ require_once __DIR__ . "/../../importers/PeopleStruct.php";
  */
 class CRM_OSDIQueue_Tasks {
 
-  public static $OSDICiviArray = array(
+  public static $OSDICiviArray = [
     "last_name" => "family_name",
     "first_name" => "given_name",
     "middle_name" => "additional_name",
-  );
+  ];
 
   /**
    *
@@ -36,19 +36,19 @@ class CRM_OSDIQueue_Tasks {
     if (substr($apikey, 0, 4) != "OSDI") {
       $url = "actionnetwork";
     }
-    $resultid = civicrm_api3('Mapping', 'get', array(
+    $resultid = civicrm_api3('Mapping', 'get', [
       'name' => "OSDIREMOTE_" . $url,
-    ));
+    ]);
 
-    $fieldresults = array();
-    $fieldresults["values"] = array();
+    $fieldresults = [];
+    $fieldresults["values"] = [];
 
     if (isset($resultid["id"])) {
-      $fieldresults = civicrm_api3('MappingField', 'get', array(
+      $fieldresults = civicrm_api3('MappingField', 'get', [
         'mapping_id' => $resultid["id"],
         'sequential' => 1,
         'options' => ['limit' => 0],
-      ));
+      ]);
     }
     else {
       var_dump("mapping not found");
@@ -70,19 +70,19 @@ class CRM_OSDIQueue_Tasks {
 
     // If not, match by dedupe rule.
     if ($contact_id == -1 or $contact_id == "") {
-      $getParams = array();
+      $getParams = [];
       $getParams["sequential"] = 1;
       $getParams["contact_type"] = "Individual";
 
-      $fieldsResponse = array();
-      $fieldsResponse["values"] = array();
+      $fieldsResponse = [];
+      $fieldsResponse["values"] = [];
 
       if ($rule != NULL) {
         // Grab fields from rule and load up Contact.get query.
-        $fieldsResponse = civicrm_api3('Rule', 'get', array(
+        $fieldsResponse = civicrm_api3('Rule', 'get', [
           "sequential" => 1,
           "dedupe_rule_group_id" => $rule,
-        ));
+        ]);
 
         foreach ($fieldsResponse["values"] as $field) {
           $actualField = $field["rule_field"];
@@ -107,7 +107,7 @@ class CRM_OSDIQueue_Tasks {
     }
 
     // This ultimately getVs passed to the api.
-    $params = array();
+    $params = [];
 
     if (sizeof($fieldresults["values"]) == 0) {
       $params["first_name"] = $contact["given_name"];
@@ -118,7 +118,7 @@ class CRM_OSDIQueue_Tasks {
     }
     else {
       // Load into array.
-      $fieldmapping = array();
+      $fieldmapping = [];
       foreach ($fieldresults["values"] as $fieldresult) {
         if (!isset($fieldresult["name"])) {
           continue;
@@ -146,31 +146,31 @@ class CRM_OSDIQueue_Tasks {
       $need_update = FALSE;
       foreach ($custom_fields as $custom_field => $custom_value) {
         // Each custom field should be searchable.
-        $results = civicrm_api3('CustomField', 'get', array(
+        $results = civicrm_api3('CustomField', 'get', [
           'custom_group_id' => $tag,
           'name' => $custom_field,
-        ));
+        ]);
 
         // If custom field doesn't exist, create.
 	if (sizeof($results["values"]) == 0) {
-          $results = civicrm_api3('CustomField', 'create', array(
+          $results = civicrm_api3('CustomField', 'create', [
             'custom_group_id' => $tag,
             'label' => $custom_field,
             'data_type' => 'String',
             'html_type' => "Text",
-          ));
+          ]);
 
           $OSDIvalue = "custom_fields|" . $custom_field;
 
           // Grab one side of the remote.
-          $firstitem = civicrm_api3('Mapping', 'get', array(
+          $firstitem = civicrm_api3('Mapping', 'get', [
             'name' => "osdi_contact",
-          ));
+          ]);
 
           // Do same for remote fields.
-          $seconditem = civicrm_api3('Mapping', 'get', array(
+          $seconditem = civicrm_api3('Mapping', 'get', [
             'name' => "osdi_contact_remote",
-          ));
+          ]);
 
 	  // Shunt the forward direction.
           $result = civicrm_api3('MappingField', 'create', [
@@ -205,18 +205,18 @@ class CRM_OSDIQueue_Tasks {
 
       // Generate the field for this instance if it isn't generated.
       // DONT import it. only do that on export.
-      $results = civicrm_api3('CustomField', 'get', array(
+      $results = civicrm_api3('CustomField', 'get', [
           'custom_group_id' => $tag,
           'label' => $key,
-      ));
+      ]);
 
       if (sizeof($results["values"]) == 0) {
-        $results = civicrm_api3('CustomField', 'create', array(
+        $results = civicrm_api3('CustomField', 'create', [
           'custom_group_id' => $tag,
           'label' => $key,
           'data_type' => 'String',
           'html_type' => "Text",
-        ));
+        ]);
       }
 
       // for creating and/or updating the address later
@@ -315,10 +315,10 @@ class CRM_OSDIQueue_Tasks {
 
       // Add to group as well.
       if ($group != -1 and $group != NULL) {
-        $result2 = civicrm_api3('GroupContact', 'create', array(
+        $result2 = civicrm_api3('GroupContact', 'create', [
           'group_id' => $group,
           'contact_id' => $result["id"],
-        ));
+        ]);
       }
     }
     catch (Exception $e) {
@@ -384,14 +384,14 @@ function isJson($string) {
  *
  */
 function convertOSDIContact($fieldmapping, $contact) {
-  $newcontact = array();
+  $newcontact = [];
   foreach ($fieldmapping as $key => $value) {
     if (isJson(stripcslashes($key)) and strpos($key, 'split') !== FALSE) {
       // This is a split item.
       $jsondecoded = json_decode($key, TRUE);
       $separator = $jsondecoded["split"];
 
-      $finalvalue = array();
+      $finalvalue = [];
       $valid = TRUE;
       foreach ($jsondecoded as $jsonkey => $jsonvalue) {
         if ($jsonkey === "split") {

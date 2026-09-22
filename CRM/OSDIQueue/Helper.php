@@ -19,12 +19,12 @@ class CRM_OSDIQueue_Helper {
    *
    */
   private function __construct() {
-    $this->queue = CRM_Queue_Service::singleton()->create(array(
+    $this->queue = CRM_Queue_Service::singleton()->create([
       'type' => 'Sql',
       'name' => self::QUEUE_NAME,
     // Do not flush queue upon creation.
       'reset' => FALSE,
-    ));
+    ]);
   }
 
   /**

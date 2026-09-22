@@ -10,9 +10,9 @@ class CRM_Osdi_Page_OSDIJob extends CRM_Core_Page {
       'name' => ['LIKE' => "OSDISYNC_IMPORT_%"]
     ]);
 
-    $jobs = array();
+    $jobs = [];
     foreach ($jobresults["values"] as $job) {
-      $metadata = array();
+      $metadata = [];
 
       // split and extract name
       $metadata["name"] = substr($job["name"], 16);
@@ -22,11 +22,11 @@ class CRM_Osdi_Page_OSDIJob extends CRM_Core_Page {
 
       // extract joblog
       $metadata["id_import_log"] = "No runs yet!";
-      $joblogresults = civicrm_api3("JobLog", "get", array(
+      $joblogresults = civicrm_api3("JobLog", "get", [
         "job_id" => $job["id"],
-        "options" => array("sort" => "run_time DESC"),
+        "options" => ["sort" => "run_time DESC"],
         "sequential" => 1
-      ));
+      ]);
 
       if (sizeof($joblogresults["values"]) != 0) {
         $metadata["id_import_log"] = substr($joblogresults["values"][0]["data"], 0, 500);
@@ -89,11 +89,11 @@ class CRM_Osdi_Page_OSDIJob extends CRM_Core_Page {
       }
 
       $metadata["id_export_log"] = "No runs yet!";
-      $joblogresults = civicrm_api3("JobLog", "get", array(
+      $joblogresults = civicrm_api3("JobLog", "get", [
         "job_id" => $metadata["id_export"],
-        "options" => array("sort" => "run_time DESC"),
+        "options" => ["sort" => "run_time DESC"],
         "sequential" => 1
-      ));
+      ]);
 
       if (sizeof($joblogresults["values"]) != 0) {
         $metadata["id_export_log"] = substr($joblogresults["values"][0]["data"], 0, 500);

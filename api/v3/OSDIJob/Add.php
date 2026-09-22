@@ -34,7 +34,7 @@ function _civicrm_api3_o_s_d_i_job_Add_spec(&$spec) {
  * @throws API_Exception
  */
 function civicrm_api3_o_s_d_i_job_Add($params) {
-  $returnValues = array();
+  $returnValues = [];
   $params["name"] = htmlspecialchars($params["name"]);
 
   if ($params["name"] == "") {
@@ -81,7 +81,7 @@ function civicrm_api3_o_s_d_i_job_Add($params) {
 
   // check valid URL
   $client = new GuzzleHttp\Client();
-  $guzzleparams = array();
+  $guzzleparams = [];
   $guzzleparams["headers"] = [
     'OSDI-API-Token' => $params["key"],
   ];
@@ -143,7 +143,7 @@ function civicrm_api3_o_s_d_i_job_Add($params) {
         ]);
     }
 
-    $importparams = array();
+    $importparams = [];
       if ($params["key"] != "") {
         $importparams[] = "key=" . $params["key"];
       }
@@ -224,7 +224,7 @@ function civicrm_api3_o_s_d_i_job_Add($params) {
         }
       }
 
-      $exportonceparams = array();
+      $exportonceparams = [];
       if ($params["key"] != "") {
         $exportonceparams[] = "key=" . $params["key"];
       }
@@ -262,7 +262,7 @@ function civicrm_api3_o_s_d_i_job_Add($params) {
         ]);
       }
 
-      $exportmanyparams = array();
+      $exportmanyparams = [];
       if ($params["key"] != "") {
         $exportmanyparams[] = "key=" . $params["key"];
       }
@@ -304,23 +304,23 @@ function civicrm_api3_o_s_d_i_job_Add($params) {
 
       if ($params["edit"] == 0) {
         // set the mapping
-        $firstitemid = civicrm_api3('Mapping', 'get', array(
+        $firstitemid = civicrm_api3('Mapping', 'get', [
           'name' => "osdi_contact",
-        ));
+        ]);
 
-        $firstitem = civicrm_api3('MappingField', 'get', array(
+        $firstitem = civicrm_api3('MappingField', 'get', [
           'mapping_id' => $firstitemid["id"],
           'sequential' => 1,
           'options' => ['limit' => 0],
-        ));
+        ]);
 
-        $data = array();
+        $data = [];
         foreach ($firstitem["values"] as $key => $value) {
           $data[$value["name"]] = $value["value"];
         }
 
         civicrm_api3('Mapping', 'set', [
-          "changes" => json_encode(array()),
+          "changes" => json_encode([]),
           "data" => json_encode($data),
           "endpoint" => $params["rootendpoint"]
         ]);

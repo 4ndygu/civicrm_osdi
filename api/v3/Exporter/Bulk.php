@@ -45,8 +45,8 @@ function _civicrm_api3_exporter_Bulk_spec(&$spec) {
  */
 function civicrm_api3_exporter_Bulk($params) {
   // Init return values.
-  $returnValues = array();
-  $returnValues["results"] = array();
+  $returnValues = [];
+  $returnValues["results"] = [];
   $initcode = -100;
   $completedcode = -1;
 
@@ -131,7 +131,7 @@ function civicrm_api3_exporter_Bulk($params) {
     }
   }
   else {
-    $exporters_offset = array();
+    $exporters_offset = [];
     $exporters_offset[$second_key] = 0;
     Civi::settings()->set("exporters_offset", $exporters_offset);
 
@@ -156,21 +156,21 @@ function civicrm_api3_exporter_Bulk($params) {
   $result = NULL;
   $isgroup = FALSE;
   if ($group == -1) {
-    $result = civicrm_api3('Contact', 'get', array(
+    $result = civicrm_api3('Contact', 'get', [
       'contact_type' => "Individual",
       'sequential' => 1,
-      'modified_date' => array('>=' => $date),
-      'options' => array('offset' => $offset, 'limit' => 100),
-    ));
+      'modified_date' => ['>=' => $date],
+      'options' => ['offset' => $offset, 'limit' => 100],
+    ]);
   }
   else {
-    $result = civicrm_api3('GroupContact', 'get', array(
+    $result = civicrm_api3('GroupContact', 'get', [
       'sequential' => 1,
-      'return' => array('contact_id'),
+      'return' => ['contact_id'],
       'group_id' => $group,
       'status' => "Added",
-      'options' => array('offset' => $offset, 'limit' => 100),
-    ));
+      'options' => ['offset' => $offset, 'limit' => 100],
+    ]);
     $isgroup = TRUE;
   }
 
@@ -180,17 +180,17 @@ function civicrm_api3_exporter_Bulk($params) {
       $contact = NULL;
       if ($isgroup) {
         $id = $item["contact_id"];
-        $response = civicrm_api3('Contact', 'get', array(
-          'modified_date' => array('>=' => $date),
+        $response = civicrm_api3('Contact', 'get', [
+          'modified_date' => ['>=' => $date],
           'sequential' => 1,
           'id' => $id,
-        ));
-        $result_response = civicrm_api3('Contact', 'get', array(
-          'modified_date' => array('>=' => $date),
+        ]);
+        $result_response = civicrm_api3('Contact', 'get', [
+          'modified_date' => ['>=' => $date],
           'sequential' => 1,
           'return' => ['modified_date'],
           'id' => $id,
-        ));
+        ]);
         if (sizeof($response["values"]) == 0) {
           continue;
         }
@@ -220,24 +220,24 @@ function civicrm_api3_exporter_Bulk($params) {
       }
 
       if (validate_array_data($contact, $params["required"]) and $newer) {
-        $resultid = civicrm_api3('Mapping', 'get', array(
+        $resultid = civicrm_api3('Mapping', 'get', [
           'name' => "OSDI_" . $url,
-        ));
+        ]);
 
-        $fieldresults = civicrm_api3('MappingField', 'get', array(
+        $fieldresults = civicrm_api3('MappingField', 'get', [
           'mapping_id' => $resultid["id"],
           'sequential' => 1,
           'options' => ['limit' => 0],
-        ));
+        ]);
 
-        $fieldmapping = array();
+        $fieldmapping = [];
         foreach ($fieldresults["values"] as $fieldresult) {
           $fieldmapping[$fieldresult["name"]] = $fieldresult["value"];
         }
 
         $newcontact = convertContactOSDI($contact, $fieldmapping);
 
-        $body = array();
+        $body = [];
         $body["person"] = $newcontact;
 
         $result = $client->post($params["endpoint"], [
@@ -248,7 +248,7 @@ function civicrm_api3_exporter_Bulk($params) {
         $count++;
       }
       else {
-        $errorarray = array();
+        $errorarray = [];
         $errorarray["newer"] = $newer;
         $errorarray["name"] = $contact["first_name"] . ' ' . $contact["last_name"];
         $errorarray["valid"] = validate_array_data($contact, $params["required"]);
@@ -307,7 +307,7 @@ function contact_newer($contact, $updateendpoint, $key, $zone) {
  *
  */
 function validate_array_data($person, $filter = NULL) {
-  $checks = array("first_name", "last_name", "email");
+  $checks = ["first_name", "last_name", "email"];
   foreach ($checks as $check) {
     if (!array_key_exists($check, $person)) {
       return FALSE;

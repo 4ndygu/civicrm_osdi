@@ -60,7 +60,7 @@ function buildRequest($entryobject) {
  * @throws API_Exception
  */
 function civicrm_api3_importer_Schedule($params) {
-  $returnValues = array();
+  $returnValues = [];
   // Get out if nobody started.
   $extractors = Civi::settings()->get("extractors");
   if ($extractors == NULL) {
@@ -105,10 +105,10 @@ function civicrm_api3_importer_Schedule($params) {
   $counter = 0;
 
   // Add the relevant contacts that can be added to the queue.
-  $returnValues["person"] = array();
+  $returnValues["person"] = [];
 
   // for storing the next object
-  $entryobject = array();
+  $entryobject = [];
 
   for ($i = 0; $i <= 10; $i++) {
     $people = $root->get('osdi:people');
@@ -123,7 +123,7 @@ function civicrm_api3_importer_Schedule($params) {
     foreach ($people as $person) {
       $properties = $person->getProperties();
       $date = $properties["modified_date"];
-      $returnValues["person"][$properties["email_addresses"][0]["address"]] = array();
+      $returnValues["person"][$properties["email_addresses"][0]["address"]] = [];
       $returnValues["person"][$properties["email_addresses"][0]["address"]]["valid"] = ActionNetworkContactImporter::validate_endpoint_data($person, $rootdata->filter);
 
       if (ActionNetworkContactImporter::validate_endpoint_data($person, $rootdata->filter)) {

@@ -48,9 +48,9 @@ class api_v3_OSDIQueue_RunTest extends \PHPUnit_Framework_TestCase implements He
 
     // first import what you need
     $configs = include(__DIR__ . '/../../../../../CRM/Osdi/Page/config.php'); 
-    $importresult = civicrm_api3('Importer', 'Import', array(
+    $importresult = civicrm_api3('Importer', 'Import', [
         'key' => $configs["key"]
-    ));
+    ]);
 
     $result = civicrm_api3('Importer', 'Schedule');
     $this->assertEquals(35, $queue->numberOfItems());
